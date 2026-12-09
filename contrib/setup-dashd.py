@@ -6,7 +6,7 @@ Outputs DASHD_PATH line suitable for appending to GITHUB_ENV
 or evaluating in a shell.
 
 Environment variables:
-    DASHVERSION  - Dash Core version (default: 23.0.2)
+    DASHVERSION  - Dash Core version (default: 23.1.0)
     CACHE_DIR    - Cache directory (default: ~/.regtest-blockchain-test)
 """
 
@@ -17,7 +17,7 @@ import tarfile
 import urllib.request
 import zipfile
 
-DASHVERSION = os.environ.get("DASHVERSION", "23.0.2")
+DASHVERSION = os.environ.get("DASHVERSION", "23.1.0")
 
 
 def get_cache_dir():

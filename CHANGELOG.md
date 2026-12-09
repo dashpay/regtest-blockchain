@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.0.5 - compacted fixtures
+
+### Changed
+- compact the LevelDB write-ahead logs of every datadir into table files, so dashd no longer replays about 11 MB of logs on every start of `regtest-40000`
+- remove `debug.log` and the macOS `._*` AppleDouble files from the archives
+- stop dashd cleanly before copying the datadir in `generate.py` instead of copying after a timed out stop
+- run CI with Dash Core 23.1.0
+
+### Added
+- `compact.py` and `package.py` to compact exported datasets and build release archives, and compaction at the end of both generators
+
+### Assets
+- `regtest-40000.tar.gz`, `regtest-200.tar.gz` and `regtest-mn.tar.gz` carry the same chains, wallets and masternode network as v0.0.4, compacted with Dash Core 23.1.0
+
+**Full Changelog**: https://github.com/dashpay/regtest-blockchain/compare/v0.0.4...v0.0.5
+
 ## v0.0.4 - masternode network generator
 
 ### Added

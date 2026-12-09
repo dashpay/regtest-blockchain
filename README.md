@@ -9,14 +9,14 @@ Contains blockchain state and wallet files with known addresses and transaction 
 Download the latest release:
 
 ```bash
-curl -LO https://github.com/dashpay/regtest-blockchain/releases/latest/download/regtest-15000.tar.gz
-tar -xzf regtest-15000.tar.gz
+curl -LO https://github.com/dashpay/regtest-blockchain/releases/latest/download/regtest-40000.tar.gz
+tar -xzf regtest-40000.tar.gz
 ```
 
 Start dashd with this data:
 
 ```bash
-dashd -datadir=./regtest-15000 -regtest -daemon
+dashd -datadir=./regtest-40000 -regtest -daemon
 ```
 
 ## What's Included
@@ -54,6 +54,8 @@ python3 generate.py --blocks 15000 --output-dir /tmp/output
 The `wallet-sync` strategy (default) creates a blockchain optimized for SPV wallet sync testing with targeted transactions at specific address indices, gap limit boundaries, filter batch boundaries, and coinbase reward ranges.
 
 Requires `dashd` and `dash-cli` in PATH (or specify with `--dashd-path`). Minimum block height is 120 (coinbase maturity requirement).
+
+After copying the datadir, the generator starts and stops dashd once more on the copy. This turns the LevelDB write-ahead logs into table files, so consumers don't replay them on every start, and removes `debug.log`.
 
 ## Re-exporting Wallet Data
 
@@ -111,15 +113,36 @@ python3 generate_masternode.py --dashd-path /path/to/dashd --output-dir /tmp/out
 
 End-to-end generation takes a few minutes — masternodes run as separate dashd processes and walk through DKG phases 1-6 with message-count gating that mirrors Dash Core's `mine_quorum` / `mine_cycle_quorum` test helpers.
 
+## Packaging a Release
+
+Release archives are built from exported datasets in two steps. `compact.py` restarts dashd once on every datadir of a dataset to compact its LevelDB logs and removes `debug.log`. `package.py` writes one `<dataset>.tar.gz` per dataset and leaves out `debug.log` and macOS metadata (`._*` files, `.DS_Store`).
+
+```bash
+python3 compact.py data/regtest-200 data/regtest-40000 --dashd-path /path/to/dashd
+python3 compact.py data/regtest-mn --dashd-path /path/to/dashd --mocktime <mocktime>
+python3 package.py data/regtest-200 data/regtest-40000 data/regtest-mn --output-dir dist
+```
+
+The generators already compact their output, so `compact.py` is only needed for datasets exported before it existed. A `regtest-<height>` dataset is checked against the height in its name. The masternode network needs the mocktime it was generated with: on the real clock, dashd drops the mempool transactions of its 2014 chain as expired. For the v0.0.4 `regtest-mn` data that is `1417735458`, the time of its tip block.
+
+To cut a release, package the datasets, add a section to `CHANGELOG.md` and attach the archives:
+
+```bash
+gh release create vX.Y.Z --target main --title "vX.Y.Z - <summary>" --notes-file <notes> dist/*.tar.gz
+```
+
 ## Project Structure
 
 ```
 ├── generate.py                  # block-mining + wallet generation script
 ├── generate_masternode.py       # masternode-network + DKG cycle generation script
 ├── export_wallets.py            # re-export wallet data from existing blockchain
+├── compact.py                   # compact the LevelDB logs of exported datasets
+├── package.py                   # build release archives from exported datasets
 ├── contrib/
 │   └── setup-dashd.py           # cross-platform dashd binary download for CI
 ├── generator/                   # generation library
+│   ├── compact.py               # datadir compaction (restart and stop dashd)
 │   ├── dashd_manager.py         # dashd process lifecycle management
 │   ├── masternode_network.py    # multi-node masternode network manager
 │   ├── rpc_client.py            # dash-cli RPC wrapper
