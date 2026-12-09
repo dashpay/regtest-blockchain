@@ -11,6 +11,7 @@ Usage:
 """
 
 import argparse
+import sys
 import tarfile
 from pathlib import Path, PurePosixPath
 
@@ -32,7 +33,7 @@ def _clean_member(info: tarfile.TarInfo) -> tarfile.TarInfo | None:
 
 def package_dataset(dataset_dir: Path, output_dir: Path) -> Path:
     """Write the archive of one dataset directory and return its path."""
-    dataset_dir = Path(dataset_dir)
+    dataset_dir = Path(dataset_dir).resolve()
     archive = Path(output_dir) / f"{dataset_dir.name}.tar.gz"
     with tarfile.open(archive, "w:gz") as tar:
         tar.add(dataset_dir, arcname=dataset_dir.name, filter=_clean_member)
@@ -44,6 +45,11 @@ def main():
     parser.add_argument("datasets", nargs="+", help="Dataset directories to package")
     parser.add_argument("--output-dir", type=str, default="dist", help="Directory for the archives (default: dist)")
     args = parser.parse_args()
+
+    names = [Path(dataset).resolve().name for dataset in args.datasets]
+    duplicates = sorted({name for name in names if names.count(name) > 1})
+    if duplicates:
+        sys.exit(f"ERROR: datasets would overwrite each other's archive: {', '.join(duplicates)}")
 
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)

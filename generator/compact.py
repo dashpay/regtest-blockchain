@@ -19,7 +19,8 @@ COMPACT_ARGS = ["-listen=0", "-connect=0", "-disablewallet=1", "-blockfilterinde
 
 def compact_datadir(dashd_path: str, datadir: Path, extra_args: list[str], expected_height: int) -> None:
     """Compact the LevelDB databases of one datadir and remove its debug.log."""
-    datadir = Path(datadir)
+    # dashd runs with the datadir as its working directory, so a relative path would resolve twice.
+    datadir = Path(datadir).resolve()
     rpc_port = find_free_port()
     node = MasternodeNode(
         name=f"dashd ({datadir.name})",
@@ -32,10 +33,9 @@ def compact_datadir(dashd_path: str, datadir: Path, extra_args: list[str], expec
     node.start()
     try:
         height = node.rpc.call("getblockcount")
-    except Exception:
+        node.stop_cleanly()
+    finally:
         node.stop()
-        raise
-    node.stop_cleanly()
     # A wrong path starts a fresh chain at height 0 instead of failing.
     if height != expected_height:
         raise GeneratorError(f"{datadir} has height {height}, expected {expected_height}")

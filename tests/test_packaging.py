@@ -76,3 +76,16 @@ class TestPackaging:
         files = sorted(m.name for m in members if m.isfile())
         assert files == sorted(f"regtest-200/{relpath}" for relpath in kept)
         assert all(m.uid == 0 and m.gid == 0 and m.uname == "" and m.gname == "" for m in members)
+
+    def test_dataset_given_as_dot(self, tmp_path, monkeypatch):
+        """A dataset given as `.` is archived under its directory name."""
+        dataset = tmp_path / "regtest-200"
+        (dataset / "regtest").mkdir(parents=True)
+        (dataset / "regtest" / "blk00000.dat").write_bytes(b"x")
+        monkeypatch.chdir(dataset)
+
+        archive = package_dataset(Path("."), tmp_path)
+
+        assert archive == tmp_path / "regtest-200.tar.gz"
+        with tarfile.open(archive) as tar:
+            assert "regtest-200/regtest/blk00000.dat" in tar.getnames()

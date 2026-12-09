@@ -149,11 +149,11 @@ class TestWalletSyncGeneration:
             assert log.stat().st_size <= 64 * 1024, f"LevelDB log not compacted: {log}"
 
     def test_compact_cli(self, generated_data, tmp_path):
-        """Verify compact.py compacts a copy of the dataset again and checks its height."""
+        """Verify compact.py compacts a copy of the dataset given as a relative path."""
         dataset = tmp_path / "regtest-200"
         shutil.copytree(generated_data["data_dir"], dataset)
-        cmd = [PYTHON, COMPACT_PY, str(dataset), "--dashd-path", get_dashd_path()]
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+        cmd = [PYTHON, COMPACT_PY, "regtest-200", "--dashd-path", get_dashd_path()]
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=120, cwd=tmp_path)
         assert result.returncode == 0, f"compact.py failed:\n{result.stderr}\n{result.stdout}"
         assert not (dataset / "regtest" / "debug.log").exists()
 
