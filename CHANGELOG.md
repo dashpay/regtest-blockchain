@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.0.6 - fixtures for Dash Core 24
+
+### Changed
+- run CI and the generators with Dash Core 24.0.5 ([#7](https://github.com/dashpay/regtest-blockchain/pull/7)) @xdustinface
+- create legacy wallets explicitly, since Dash Core 24 creates descriptor wallets by default and `dumphdinfo` reads only legacy ones ([#7](https://github.com/dashpay/regtest-blockchain/pull/7)) @xdustinface
+- stop enabling `SPORK_3_INSTANTSEND_BLOCK_FILTERING` in the masternode generator, Dash Core 24 removed it and always filters ([#7](https://github.com/dashpay/regtest-blockchain/pull/7)) @xdustinface
+
+### Assets
+- `regtest-40000.tar.gz`, `regtest-200.tar.gz` and `regtest-mn.tar.gz` carry the same chains, wallets and masternode network as v0.0.5, compacted with Dash Core 24.0.5
+- Dash Core 24 discards a spork cache written by an older version, so the `regtest-mn` nodes hold no sporks. Sign them again with the spork key from `network.json`
+
+**Full Changelog**: https://github.com/dashpay/regtest-blockchain/compare/v0.0.5...v0.0.6
+
 ## v0.0.5 - compacted fixtures
 
 ### Changed

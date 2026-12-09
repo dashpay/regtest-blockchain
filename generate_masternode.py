@@ -274,7 +274,7 @@ def phase_1_bootstrap(network):
     network.set_mocktime(TIME_GENESIS_BLOCK)
 
     try:
-        rpc.call("createwallet", "wallet")
+        rpc.create_legacy_wallet("wallet")
         print("  Created 'wallet' wallet")
     except RPCError as e:
         if "already exists" in str(e).lower():
@@ -424,7 +424,6 @@ def phase_4_enable_sporks(network):
         "SPORK_17_QUORUM_DKG_ENABLED",
         "SPORK_21_QUORUM_ALL_CONNECTED",
         "SPORK_2_INSTANTSEND_ENABLED",
-        "SPORK_3_INSTANTSEND_BLOCK_FILTERING",
         "SPORK_19_CHAINLOCKS_ENABLED",
     ]
     for name in sporks_to_enable:

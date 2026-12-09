@@ -179,7 +179,7 @@ class Generator:
             elif "not found" in error_msg or "does not exist" in error_msg:
                 # Wallet doesn't exist, create it
                 print(f"  Creating new wallet: {self.config.dashd_wallet}")
-                self.rpc.call("createwallet", self.config.dashd_wallet)
+                self.rpc.create_legacy_wallet(self.config.dashd_wallet)
                 print(f"  Created wallet: {self.config.dashd_wallet}")
             else:
                 print(f"  Unexpected wallet error: {e}")
@@ -372,7 +372,7 @@ class WalletSyncGenerator(Generator):
 
         # Create the test wallet in dashd
         try:
-            self.rpc.call("createwallet", self.WALLET_NAME)
+            self.rpc.create_legacy_wallet(self.WALLET_NAME)
             print(f"  Created dashd wallet: {self.WALLET_NAME}")
         except RPCError as e:
             error_msg = str(e).lower()
