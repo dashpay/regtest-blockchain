@@ -6,6 +6,7 @@ These tests invoke generate.py as a subprocess to verify the full CLI interface.
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -15,6 +16,7 @@ import pytest
 pytestmark = pytest.mark.integration
 
 GENERATE_PY = str(Path(__file__).parent.parent / "generate.py")
+COMPACT_PY = str(Path(__file__).parent.parent / "compact.py")
 PYTHON = sys.executable
 
 
@@ -135,6 +137,25 @@ class TestWalletSyncGeneration:
         assert len(block_files) > 0, "No block data files found"
         for bf in block_files:
             assert bf.stat().st_size > 0, f"Block file is empty: {bf.name}"
+
+    def test_datadir_compacted(self, generated_data):
+        """Verify the LevelDB logs were turned into table files and debug.log removed."""
+        regtest_dir = generated_data["data_dir"] / "regtest"
+        assert not (regtest_dir / "debug.log").exists(), "debug.log should be removed"
+
+        for db in ["chainstate", "evodb", "indexes/blockfilter/basic/db"]:
+            assert list((regtest_dir / db).glob("*.ldb")), f"No table file in {db}"
+        for log in regtest_dir.rglob("[0-9]*.log"):
+            assert log.stat().st_size <= 64 * 1024, f"LevelDB log not compacted: {log}"
+
+    def test_compact_cli(self, generated_data, tmp_path):
+        """Verify compact.py compacts a copy of the dataset again and checks its height."""
+        dataset = tmp_path / "regtest-200"
+        shutil.copytree(generated_data["data_dir"], dataset)
+        cmd = [PYTHON, COMPACT_PY, str(dataset), "--dashd-path", get_dashd_path()]
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+        assert result.returncode == 0, f"compact.py failed:\n{result.stderr}\n{result.stdout}"
+        assert not (dataset / "regtest" / "debug.log").exists()
 
     def test_wallet_json_files(self, generated_data):
         """Verify wallet JSON files are created with valid structure."""

@@ -11,6 +11,7 @@ __pycache__/
 
 # Data (distributed via releases)
 data/
+dist/
 
 # dashd runtime files (regenerated on start)
 **/debug.log

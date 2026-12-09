@@ -25,6 +25,7 @@ from pathlib import Path
 # Add generator module to path
 sys.path.insert(0, str(Path(__file__).parent))
 
+from generator.compact import compact_datadir
 from generator.dashd_manager import DashdManager
 from generator.errors import (
     ConfigError,
@@ -261,6 +262,10 @@ class Generator:
 
         # Copy the entire dashd datadir for direct use in tests
         self._copy_dashd_datadir(self.output_dir)
+
+        if self.dashd_manager:
+            print("  Compacting the copied datadir...")
+            compact_datadir(self.config.dashd_executable, self.output_dir, [], final_height)
 
         # Now cleanup temp dir if needed
         if self.dashd_manager and self.dashd_manager.temp_dir and self.dashd_manager.should_cleanup:
