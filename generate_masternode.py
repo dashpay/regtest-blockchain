@@ -22,6 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
+from generator.compact import compact_dataset
 from generator.errors import RPCError
 from generator.masternode_network import MasternodeNetwork
 from generator.wallet_export import collect_wallet_stats, save_wallet_file
@@ -701,6 +702,9 @@ def phase_7_export(network, output_base_dir, dkg_cycles):
 
     with open(output_dir / "network.json", "w") as f:
         json.dump(network_metadata, f, indent=2)
+
+    print("  Compacting datadirs...")
+    compact_dataset(network.dashd_path, output_dir, mocktime=network.mocktime)
 
     total_size = sum(f.stat().st_size for f in output_dir.rglob("*") if f.is_file())
     print(f"\n  Exported to {output_dir}")

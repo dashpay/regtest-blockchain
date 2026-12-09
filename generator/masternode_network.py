@@ -12,7 +12,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from .dashd_manager import dashd_preexec_fn
+from .dashd_manager import dashd_preexec_fn, wait_for_clean_exit
 from .rpc_client import DashRPCClient
 
 
@@ -121,6 +121,12 @@ class MasternodeNode:
                 except Exception:
                     pass
             self.process = None
+
+    def stop_cleanly(self):
+        """Stop the dashd process via RPC and raise unless it exits cleanly."""
+        self.rpc.call("stop")
+        wait_for_clean_exit(self.process, self.name)
+        self.process = None
 
     def force_finish_mnsync(self, attempts=20, poll=0.5):
         """Force mnsync completion.

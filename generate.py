@@ -25,6 +25,7 @@ from pathlib import Path
 # Add generator module to path
 sys.path.insert(0, str(Path(__file__).parent))
 
+from generator.compact import compact_datadir
 from generator.dashd_manager import DashdManager
 from generator.errors import (
     ConfigError,
@@ -255,24 +256,16 @@ class Generator:
         self._collect_wallet_statistics()
         self._save_wallet_files()
 
-        # Copy datadir before stopping dashd (while temp dir still exists)
         if self.dashd_manager:
             print("\n  Stopping dashd to copy blockchain data...")
-            # Stop dashd process but don't cleanup temp dir yet
-            if self.dashd_manager.process:
-                try:
-                    self.dashd_manager.process.terminate()
-                    self.dashd_manager.process.wait(timeout=10)
-                except Exception as e:
-                    print(f"  Warning: Error stopping dashd: {e}")
-                finally:
-                    self.dashd_manager.process = None
-
-            # Wait a moment for clean shutdown
-            time.sleep(2)
+            self.dashd_manager.shutdown()
 
         # Copy the entire dashd datadir for direct use in tests
         self._copy_dashd_datadir(self.output_dir)
+
+        if self.dashd_manager:
+            print("  Compacting the copied datadir...")
+            compact_datadir(self.config.dashd_executable, self.output_dir, [], final_height)
 
         # Now cleanup temp dir if needed
         if self.dashd_manager and self.dashd_manager.temp_dir and self.dashd_manager.should_cleanup:
