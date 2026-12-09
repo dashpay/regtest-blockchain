@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 env:
-  DASHVERSION: "23.1.0"
+  DASHVERSION: "24.0.5"
 
 jobs:
   pre-commit:

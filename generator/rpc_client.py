@@ -49,6 +49,15 @@ class DashRPCClient:
                     raise
                 time.sleep(2**attempt)
 
+    def create_legacy_wallet(self, name: str) -> Any:
+        """Create a legacy wallet, the only kind `dumphdinfo` can read.
+
+        Dash Core 24 creates descriptor wallets by default and requires `load_on_startup`
+        next to `descriptors`.
+        """
+        # name, disable_private_keys, blank, passphrase, avoid_reuse, descriptors, load_on_startup
+        return self.call("createwallet", name, False, False, "", False, False, False)
+
     def _execute(self, method: str, params: tuple, wallet: str | None) -> Any:
         """Execute single RPC call"""
         cmd = [self.dashcli, f"-{self.network}"]
