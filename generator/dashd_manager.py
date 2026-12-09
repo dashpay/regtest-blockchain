@@ -13,7 +13,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from .errors import DashdConnectionError
+from .errors import DashdConnectionError, GeneratorError
 
 
 def dashd_preexec_fn():
@@ -36,6 +36,19 @@ def dashd_preexec_fn():
         resource.setrlimit(resource.RLIMIT_NOFILE, (new_soft, new_hard))
     except (ImportError, OSError):
         pass
+
+
+def wait_for_clean_exit(process: subprocess.Popen, name: str, timeout: int = 120) -> None:
+    """Wait for a dashd that was asked to stop, and raise unless it exits cleanly.
+
+    A dashd that is still running or crashed can leave its datadir half written.
+    """
+    try:
+        returncode = process.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        raise GeneratorError(f"{name} did not stop within {timeout} seconds") from None
+    if returncode != 0:
+        raise GeneratorError(f"{name} exited with code {returncode} while stopping")
 
 
 class DashdManager:
@@ -205,6 +218,13 @@ class DashdManager:
 
         print(f"  Warning: Timeout waiting for dashd. Last error: {last_error}")
         return False
+
+    def shutdown(self):
+        """Stop dashd and wait for a clean exit, keeping the temporary directory."""
+        if self.process:
+            self.process.terminate()
+            wait_for_clean_exit(self.process, "dashd")
+            self.process = None
 
     def stop(self):
         """Stop dashd and cleanup temporary directory"""
