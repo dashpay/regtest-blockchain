@@ -35,6 +35,7 @@ LLMQ_TEST_SIZE = 3  # llmq_test (type 100) - 3 members out of 4 MNs
 LLMQ_TEST_DIP0024_SIZE = 4  # llmq_test_dip0024 (type 103) - all 4 MNs, minSize=4
 DKG_MINING_WINDOW_END = 20  # matches llmq_test / llmq_test_dip0024 dkgMiningWindowEnd
 SIGN_HEIGHT_OFFSET = 8  # maturity blocks after commit so quorum is signing-eligible
+WAIT_FOR_ISLOCK_SECONDS = 600  # matches Dash Core's WAIT_FOR_ISLOCK_TIMEOUT
 SPORK_PRIVATE_KEY = "cP4EKFyJsHT39LDqgdcB43Y3YXjNyjb5Fuas1GQSeAtjnZWmZEQK"
 
 DASHD_EXTRA_ARGS = [
@@ -630,7 +631,12 @@ def phase_6_generate_test_transactions(network):
         f"Expected phase 5 to leave tip at cycle_offset={DKG_MINING_WINDOW_END}, got {cycle_offset} (tip {height})"
     )
     blocks_to_mine = DKG_INTERVAL - 2 - DKG_MINING_WINDOW_END
+    # Dash Core mines a transaction without an InstantSend lock only once it has been seen for
+    # WAIT_FOR_ISLOCK_TIMEOUT. Age the test transactions past it so these blocks confirm them.
+    network.bump_mocktime(WAIT_FOR_ISLOCK_SECONDS)
     network.move_blocks(blocks_to_mine)
+    mempool = rpc.call("getrawmempool")
+    assert not mempool, f"{len(mempool)} test transactions are still unconfirmed"
 
     final_height = rpc.call("getblockcount")
     final_offset = final_height % DKG_INTERVAL
