@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.0.7 - confirmed masternode test payments
+
+### Fixed
+- Confirm all eight test payments before exporting the masternode network ([#8](https://github.com/dashpay/regtest-blockchain/pull/8) by @ZocoLini). Each payment has two confirmations at height 406.
+
+### Assets
+- `regtest-mn.tar.gz` contains a fresh Dash Core 24.0.5 network with eight completed DKG cycles. The wallet, masternodes and block hashes differ from v0.0.6. Use all five node directories and `network.json` from the same archive.
+- `regtest-200.tar.gz` and `regtest-40000.tar.gz` are identical to the v0.0.6 archives.
+
+[Full changelog](https://github.com/dashpay/regtest-blockchain/compare/v0.0.6...v0.0.7)
+
 ## v0.0.6 - fixtures for Dash Core 24
 
 ### Changed
